@@ -1,0 +1,155 @@
+.cafe-detail-page {
+  padding: 100px 20px 60px;
+  max-width: 1000px;
+  margin: 0 auto;
+  min-height: 80vh;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #6366f1;
+  text-decoration: none;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+.cafe-detail-header {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+  margin-bottom: 30px;
+}
+.cafe-cover {
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cafe-avatar-large {
+  font-size: 5rem;
+  font-weight: 800;
+  color: white;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+.cafe-main-info {
+  padding: 30px;
+}
+.cafe-main-info h1 {
+  font-size: 2.2rem;
+  color: #222;
+  margin-bottom: 15px;
+}
+.cafe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: #555;
+  font-size: 1rem;
+}
+.cafe-meta span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cafe-content {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 30px;
+}
+.cafe-description, .cafe-comments-section {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+.product-item {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+  padding: 15px; 
+  border-bottom: 1px solid #eee;
+  transition: background 0.2s;
+}
+.product-item:hover {
+  background: #f9fafb;
+}
+.product-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.product-name {
+  font-weight: 600;
+  color: #333;
+}
+.product-rating {
+  font-size: 0.85rem;
+  color: #f59e0b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.product-price {
+  color: #6366f1; 
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.comment-card {
+  padding: 15px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+.comment-user {
+  font-weight: 600;
+  color: #444;
+}
+.comment-date {
+  color: #999;
+}
+.comment-text {
+  color: #555;
+  line-height: 1.5;
+}
+.rating-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid #f0f0f0;
+}
+.star-rating {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 15px;
+}
+.star {
+  cursor: pointer;
+  color: #ccc;
+  transition: color 0.2s;
+}
+.star.active {
+  color: #f59e0b;
+}
+.comment-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 80px;
+}
+
+@media (max-width: 768px) {
+  .cafe-content {
+    grid-template-columns: 1fr;
+  }
+}
