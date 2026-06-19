@@ -1,16 +1,26 @@
 import pool from "../config/db.js";
 
 export const getAllCafes= async (req, res) => {
-  const { search }= req.query;
+  const { search, city }= req.query;
   const searchTerm = search ? `%${search}%` : '%';
 
   try {
     const query = `
       SELECT c.*, 
-             (SELECT ROUND(AVG(r.rating)::numeric, 1) 
-              FROM products p 
-              LEFT JOIN ratings r ON p.pro_id = r.pro_id 
-              WHERE p.cafe_id = c.cafe_id) as cafe_avg_rating,
+             ROUND((
+               COALESCE((SELECT AVG(r.rating) FROM ratings r WHERE r.cafe_id = c.cafe_id), 0) * 
+               COALESCE((SELECT COUNT(*) FROM ratings r WHERE r.cafe_id = c.cafe_id), 0)
+               +
+               COALESCE((SELECT AVG(r.rating) FROM products p JOIN ratings r ON p.pro_id = r.pro_id WHERE p.cafe_id = c.cafe_id), 0) *
+               COALESCE((SELECT COUNT(*) FROM products p JOIN ratings r ON p.pro_id = r.pro_id WHERE p.cafe_id = c.cafe_id), 0)
+             ) / NULLIF(
+               COALESCE((SELECT COUNT(*) FROM ratings r WHERE r.cafe_id = c.cafe_id), 0) +
+               COALESCE((SELECT COUNT(*) FROM products p JOIN ratings r ON p.pro_id = r.pro_id WHERE p.cafe_id = c.cafe_id), 0)
+             , 0)::numeric, 1) AS cafe_avg_rating,
+             (
+               COALESCE((SELECT COUNT(*) FROM ratings r WHERE r.cafe_id = c.cafe_id), 0) +
+               COALESCE((SELECT COUNT(*) FROM products p JOIN ratings r ON p.pro_id = r.pro_id WHERE p.cafe_id = c.cafe_id), 0)
+             ) AS rating_count,
              (SELECT MIN(p.pro_price) 
               FROM products p 
               WHERE p.cafe_id = c.cafe_id 
@@ -21,11 +31,12 @@ export const getAllCafes= async (req, res) => {
                 AND (p.pro_name ILIKE $1)
               LIMIT 1) as matched_product_name
       FROM cafes c
-      WHERE c.cafe_name ILIKE $1 
-         OR EXISTS (SELECT 1 FROM products p WHERE p.cafe_id = c.cafe_id AND p.pro_name ILIKE $1)
+      WHERE (c.cafe_name ILIKE $1 
+         OR EXISTS (SELECT 1 FROM products p WHERE p.cafe_id = c.cafe_id AND p.pro_name ILIKE $1))
+        AND ($2::VARCHAR IS NULL OR c.cafe_city = $2)
     `;
     
-    const result= await pool.query(query, [searchTerm]);
+    const result= await pool.query(query, [searchTerm, city || null]);
     res.json(result.rows);
   } catch (err) {
     console.error("getAllCafes ERROR:", err);

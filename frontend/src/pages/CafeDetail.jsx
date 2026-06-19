@@ -1,9 +1,31 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare } from 'lucide-react';
+import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare, Globe } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { getAvatarColor, getInitials } from '../utils/avatarHelper';
 import './CafeDetail.css';
+
+// Kategori ve ürün adına göre görsel belirle
+const getProductImage = (catId, proName, proImg) => {
+  // Önce ürün adına göre eşleşme dene
+  const nameLower = (proName || '').toLowerCase();
+  if (nameLower.includes('cheesecake') || nameLower.includes('san sebastian')) return '/images/products/cheesecake.jpg';
+  if (nameLower.includes('sandwich') || nameLower.includes('sandviç') || nameLower.includes('tost') || nameLower.includes('börek')) return '/images/products/sandwich.jpg';
+  if (nameLower.includes('cold brew') || nameLower.includes('nitro') || nameLower.includes('iced') || nameLower.includes('frappé')) return '/images/products/cold_coffee.jpg';
+  if (nameLower.includes('filtre') || nameLower.includes('v60') || nameLower.includes('aeropress') || nameLower.includes('syphon') || nameLower.includes('batch brew')) return '/images/products/filter_coffee.jpg';
+  if (nameLower.includes('çay') || nameLower.includes('chai') || nameLower.includes('türk kahvesi') || nameLower.includes('matcha')) return '/images/products/tea.jpg';
+  if (nameLower.includes('kek') || nameLower.includes('brownie') || nameLower.includes('tart') || nameLower.includes('sufle') || nameLower.includes('tiramisu') || nameLower.includes('magnolia') || nameLower.includes('granola') || nameLower.includes('vegan') || nameLower.includes('yulaf') || nameLower.includes('glutensiz') || nameLower.includes('chia')) return '/images/products/cake.jpg';
+  // Kategori ID'sine göre fallback
+  if (catId === 2) return '/images/products/cold_coffee.jpg';
+  if (catId === 3) return '/images/products/filter_coffee.jpg';
+  if (catId === 4) return '/images/products/cheesecake.jpg';
+  if (catId === 5) return '/images/products/cake.jpg';
+  if (catId === 6) return '/images/products/cake.jpg';
+  if (catId === 7) return '/images/products/sandwich.jpg';
+  if (catId === 8) return '/images/products/tea.jpg';
+  // Default: espresso bazlı
+  return '/images/products/coffee.jpg';
+};
 
 const CafeDetail = () => {
   const { id } = useParams();
@@ -129,7 +151,25 @@ const CafeDetail = () => {
       
       <div className="cafe-detail-header">
         <div className="cafe-cover" style={{ backgroundColor: getAvatarColor(cafe.cafe_name) }}>
-          <div className="cafe-avatar-large">
+          {cafe.cafe_logo ? (
+            <img 
+              src={`/images/${cafe.cafe_logo}`} 
+              alt={cafe.cafe_name} 
+              className="cafe-cover-image"
+              onError={(e) => {
+                e.target.style.display = 'none';
+                const fallback = e.target.parentElement.querySelector('.cafe-avatar-large');
+                if (fallback) fallback.style.display = 'flex';
+              }}
+            />
+          ) : null}
+          <div 
+            className="cafe-avatar-large"
+            style={{ 
+              backgroundColor: getAvatarColor(cafe.cafe_name),
+              display: cafe.cafe_logo ? 'none' : 'flex' 
+            }}
+          >
             {getInitials(cafe.cafe_name)}
           </div>
         </div>
@@ -139,6 +179,14 @@ const CafeDetail = () => {
             <span><MapPin size={18} /> {cafe.cafe_adres || cafe.cafe_address || 'Adres belirtilmemiş'}</span>
             {cafe.cafe_telephone && <span><Phone size={18} /> {cafe.cafe_telephone}</span>}
             {cafe.working_hours && <span><Clock size={18} /> {cafe.working_hours}</span>}
+            {cafe.cafe_website && (
+              <span className="cafe-website">
+                <Globe size={18} />
+                <a href={cafe.cafe_website} target="_blank" rel="noopener noreferrer" className="cafe-website-url">
+                  {cafe.cafe_website.replace('https://', '').replace('www.', '')}
+                </a>
+              </span>
+            )}
           </div>
           <div className="cafe-stats" style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '15px' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', color: '#f59e0b' }}>
@@ -173,13 +221,19 @@ const CafeDetail = () => {
                   key={product.pro_id} 
                   className={`product-item ${activeProduct?.pro_id === product.pro_id ? 'active-product' : ''}`}
                   onClick={() => setActiveProduct(product)}
-                  style={{ cursor: 'pointer', borderLeft: activeProduct?.pro_id === product.pro_id ? '4px solid #6366f1' : 'none' }}
                 >
+                  <img 
+                    src={getProductImage(product.cat_id, product.pro_name, product.pro_img)}
+                    alt={product.pro_name}
+                    className="product-thumbnail"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
                   <div className="product-main">
                     <span className="product-name">{product.pro_name}</span>
                     <div className="product-rating">
-                      <Star size={14} fill={product.avg_rating ? "#f59e0b" : "none"} /> 
-                      {product.avg_rating || 'Puan yok'} ({product.rating_count || 0})
+                      <Star size={14} fill={product.avg_rating ? "#f59e0b" : "none"} color={product.avg_rating ? "#f59e0b" : "#ccc"} /> 
+                      <span>{product.avg_rating ? Number(product.avg_rating).toFixed(1) : 'Puan yok'}</span>
+                      <span style={{ color: '#999' }}>({product.rating_count || 0} değerlendirme)</span>
                     </div>
                   </div>
                   <span className="product-price">{product.pro_price} TL</span>
@@ -196,9 +250,12 @@ const CafeDetail = () => {
           <div className="comments-list" style={{ maxHeight: '400px', overflowY: 'auto', marginBottom: '20px' }}>
             {comments.length > 0 ? (
               comments.map(com => (
-                <div key={com.com_id} className="comment-card">
+                <div key={com.com_id} className={`comment-card ${com.is_google ? 'google-comment' : ''}`}>
                   <div className="comment-header">
-                    <span className="comment-user">{com.users_name}</span>
+                    <span className="comment-user">
+                      {com.users_name}
+                      {com.is_google && <span className="google-badge">Google Yorumu</span>}
+                    </span>
                     <span className="comment-date">{new Date(com.com_created_date).toLocaleDateString()}</span>
                   </div>
                   <p className="comment-text">{com.com_text}</p>

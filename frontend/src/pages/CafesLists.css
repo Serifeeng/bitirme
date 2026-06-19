@@ -20,6 +20,38 @@
   color: #333;
 }
 
+.filters-container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.city-filter-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.city-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background: white;
+  color: #333;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.city-select:focus {
+  border-color: #6366f1;
+}
+
 .sort-container {
   display: flex;
   align-items: center;
@@ -112,6 +144,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  position: relative;
+  background-color: #f1f5f9;
+}
+
+.cafe-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cafe-card:hover .cafe-card-image {
+  transform: scale(1.08);
 }
 
 .cafe-avatar {
@@ -126,6 +172,8 @@
   font-size: 2.5rem;
   box-shadow: 0 8px 20px rgba(0,0,0,0.15);
   border: 4px solid white;
+  position: absolute;
+  z-index: 1;
 }
 
 .cafe-info {
@@ -148,8 +196,55 @@
   gap: 6px;
   color: #666;
   font-size: 0.9rem;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   line-height: 1.4;
+}
+
+/* Resmin sağ alt köşesinde puan rozeti */
+.cafe-rating-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  color: white;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+/* Kart içindeki yıldız satırı */
+.cafe-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.rating-text {
+  font-weight: 700;
+  color: #f59e0b;
+  font-size: 0.9rem;
+  margin-left: 3px;
+}
+
+.rating-count {
+  color: #9ca3af;
+  font-size: 0.8rem;
+  margin-left: 2px;
+}
+
+.no-rating {
+  color: #9ca3af;
+  font-size: 0.82rem;
+  font-style: italic;
 }
 
 .small-btn {

@@ -47,6 +47,19 @@ async function migrate() {
       ALTER TABLE ratings ALTER COLUMN pro_id DROP NOT NULL;
     `);
 
+    // 6. Add cafe_city and cafe_website to cafes if they don't exist
+    await pool.query(`
+      ALTER TABLE cafes ADD COLUMN IF NOT EXISTS cafe_city VARCHAR(50) DEFAULT 'İstanbul';
+      ALTER TABLE cafes ADD COLUMN IF NOT EXISTS cafe_website VARCHAR(255);
+    `);
+    console.log("Columns cafe_city and cafe_website verified on cafes table.");
+
+    // 7. Add is_google to comments if it doesn't exist
+    await pool.query(`
+      ALTER TABLE comments ADD COLUMN IF NOT EXISTS is_google BOOLEAN DEFAULT FALSE;
+    `);
+    console.log("Column is_google verified on comments table.");
+
     console.log("Migration completed successfully!");
     process.exit(0);
   } catch (err) {

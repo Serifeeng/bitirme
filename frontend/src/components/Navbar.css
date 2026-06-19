@@ -118,3 +118,48 @@
     display: none;
   }
 }
+
+/* --- CITY SELECTOR IN NAVBAR --- */
+.navbar-city-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  padding: 0.25rem 0.75rem;
+  transition: all 0.25s ease;
+  margin-left: -0.5rem;
+}
+
+.navbar-city-selector:hover {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.city-pin-icon {
+  color: var(--color-accent);
+}
+
+.navbar.scrolled .navbar-city-selector {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.navbar-city-select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  outline: none;
+  cursor: pointer;
+  padding-right: 0.25rem;
+}
+
+.navbar-city-select option {
+  background-color: white;
+  color: var(--color-text);
+  font-weight: 500;
+}

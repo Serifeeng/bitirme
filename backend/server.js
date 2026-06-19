@@ -9,6 +9,7 @@ import productsRouter from "./routes/products.js";
 import ratingsRouter from "./routes/ratings.js";
 import commentsRoutes from "./routes/comments.js";
 import likesRoutes from "./routes/likes.js";
+import statsRoutes from "./routes/stats.js";
 
 dotenv.config();
 
@@ -35,6 +36,7 @@ app.use("/api/products", productsRouter);
 app.use("/api/ratings", ratingsRouter);
 app.use("/api/comments", commentsRoutes);
 app.use("/api/likes", likesRoutes);
+app.use("/api/stats", statsRoutes);
 
 app.listen(process.env.PORT, () => {
   console.log(`Server ${process.env.PORT} portunda calisir`);
