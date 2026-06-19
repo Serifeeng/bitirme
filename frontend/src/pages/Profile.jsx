@@ -121,7 +121,7 @@ const Profile = () => {
             onClick={() => setActiveTab('orders')}
           >
             <ShoppingBag size={18} />
-            Sipariş Geçmişim ({orders.length})
+            Siparişlerim ({orders.length})
           </button>
           
           <button 

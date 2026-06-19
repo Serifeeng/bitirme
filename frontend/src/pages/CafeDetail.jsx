@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare, Globe } from 'lucide-react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare, Globe, Plus, Minus, Trash2, ShoppingBag, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
-import { CartContext } from '../context/CartContext';
 import { getAvatarColor, getInitials } from '../utils/avatarHelper';
 import './CafeDetail.css';
 
@@ -31,12 +30,16 @@ const getProductImage = (catId, proName, proImg) => {
 const CafeDetail = () => {
   const { id } = useParams();
   const { user, token } = useContext(AuthContext);
-  const { addToCart } = useContext(CartContext);
+  const navigate = useNavigate();
   const [cafe, setCafe] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
+  // Sipariş Modu State'leri
+  const [isOrderMode, setIsOrderMode] = useState(false);
+  const [localCart, setLocalCart] = useState([]);
+
   // Yorumlar için state
   const [activeProduct, setActiveProduct] = useState(null); 
   const [comments, setComments] = useState([]);
@@ -143,6 +146,74 @@ const CafeDetail = () => {
     }
   };
 
+  const handleAddToLocalCart = (product) => {
+    setLocalCart(prev => {
+      const existing = prev.find(item => item.pro_id === product.pro_id);
+      if (existing) {
+        return prev.map(item => item.pro_id === product.pro_id ? { ...item, quantity: item.quantity + 1 } : item);
+      }
+      return [...prev, { ...product, quantity: 1 }];
+    });
+  };
+
+  const handleUpdateLocalQty = (proId, qty) => {
+    if (qty <= 0) {
+      setLocalCart(prev => prev.filter(item => item.pro_id !== proId));
+      return;
+    }
+    setLocalCart(prev => prev.map(item => item.pro_id === proId ? { ...item, quantity: qty } : item));
+  };
+
+  const handleRemoveFromLocalCart = (proId) => {
+    setLocalCart(prev => prev.filter(item => item.pro_id !== proId));
+  };
+
+  const handleConfirmOrder = async () => {
+    if (localCart.length === 0) return;
+    setSubmitting(true);
+    try {
+      const total_price = localCart.reduce((sum, item) => sum + Number(item.pro_price) * item.quantity, 0);
+      const orderBody = {
+        cafe_id: Number(id),
+        total_price,
+        items: localCart.map(item => ({
+          pro_id: item.pro_id,
+          quantity: item.quantity,
+          price: Number(item.pro_price)
+        }))
+      };
+
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(orderBody)
+      });
+
+      const data = await response.json();
+      if (response.ok && data.success) {
+        alert('Siparişiniz başarıyla alındı!');
+        setLocalCart([]);
+        setIsOrderMode(false);
+        navigate('/profile');
+      } else {
+        alert(data.error || 'Sipariş verilirken hata oluştu.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Sipariş iletilirken hata oluştu.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCancelOrder = () => {
+    setLocalCart([]);
+    setIsOrderMode(false);
+  };
+
   if (loading) return <div className="loading-state">Detaylar yükleniyor...</div>;
   if (error) return <div className="error-state">Hata: {error}</div>;
   if (!cafe) return <div className="error-state">Kafe bulunamadı.</div>;
@@ -201,17 +272,34 @@ const CafeDetail = () => {
       
       <div className="cafe-content">
         <div className="cafe-description">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', flexWrap: 'wrap', gap: '10px' }}>
             <h2>Menü ve Ürünler</h2>
-            {activeProduct && (
-              <button 
-                className="btn btn-outline small-btn" 
-                onClick={() => setActiveProduct(null)}
-                style={{ fontSize: '12px' }}
-              >
-                Kafe Yorumlarına Dön
-              </button>
-            )}
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+              {user && !activeProduct && (
+                <button
+                  className={`btn ${isOrderMode ? 'btn-secondary' : 'btn-primary'}`}
+                  style={{ padding: '8px 14px', fontSize: '0.85rem' }}
+                  onClick={() => {
+                    if (isOrderMode) {
+                      handleCancelOrder();
+                    } else {
+                      setIsOrderMode(true);
+                    }
+                  }}
+                >
+                  {isOrderMode ? 'Sipariş Modundan Çık' : 'Sipariş Oluştur'}
+                </button>
+              )}
+              {activeProduct && (
+                <button 
+                  className="btn btn-outline small-btn" 
+                  onClick={() => setActiveProduct(null)}
+                  style={{ fontSize: '12px' }}
+                >
+                  Kafe Yorumlarına Dön
+                </button>
+              )}
+            </div>
           </div>
           <p style={{ marginBottom: '20px', color: '#666' }}>
             {activeProduct ? 'Seçili ürünün yorumlarını görüyorsunuz.' : 'Ürün seçerek o ürüne özel yorumları görebilirsiniz.'}
@@ -240,16 +328,27 @@ const CafeDetail = () => {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginLeft: 'auto' }}>
                     <span className="product-price" style={{ margin: 0 }}>{product.pro_price} TL</span>
-                    <button
-                      className="btn btn-primary"
-                      style={{ padding: '8px 14px', fontSize: '0.85rem', whiteSpace: 'nowrap', borderRadius: '8px' }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        addToCart(product, Number(id), cafe.cafe_name);
-                      }}
-                    >
-                      Sepete Ekle
-                    </button>
+                    {isOrderMode && (
+                      <button
+                        className="btn btn-primary"
+                        style={{ 
+                          width: '32px', 
+                          height: '32px', 
+                          padding: 0, 
+                          borderRadius: '50%', 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          justifyContent: 'center' 
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToLocalCart(product);
+                        }}
+                        title="Siparişe Ekle"
+                      >
+                        <Plus size={16} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))
@@ -257,6 +356,79 @@ const CafeDetail = () => {
               <p>Ürün bulunamadı.</p>
             )}
           </div>
+
+          {isOrderMode && localCart.length > 0 && (
+            <div className="inline-cart-panel" style={{ marginTop: '30px', padding: '20px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '1.2rem', marginBottom: '15px', color: '#1e293b' }}>
+                <ShoppingBag size={20} style={{ color: '#b7d5ac' }} /> Aktif Siparişiniz
+              </h3>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+                {localCart.map(item => (
+                  <div key={item.pro_id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #f1f5f9' }}>
+                    <div style={{ flex: 1 }}>
+                      <span style={{ fontWeight: '600', color: '#334155' }}>{item.pro_name}</span>
+                      <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{item.pro_price} TL</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', background: 'white', borderRadius: '20px', padding: '2px', border: '1px solid #e2e8f0' }}>
+                        <button 
+                          onClick={() => handleUpdateLocalQty(item.pro_id, item.quantity - 1)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px', display: 'flex', alignItems: 'center' }}
+                        >
+                          <Minus size={12} />
+                        </button>
+                        <span style={{ fontWeight: '700', padding: '0 4px', minWidth: '15px', textAlign: 'center' }}>{item.quantity}</span>
+                        <button 
+                          onClick={() => handleAddToLocalCart(item)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px', display: 'flex', alignItems: 'center' }}
+                        >
+                          <Plus size={12} />
+                        </button>
+                      </div>
+                      
+                      <span style={{ fontWeight: '700', color: '#1e293b', minWidth: '70px', textAlign: 'right' }}>
+                        {(Number(item.pro_price) * item.quantity).toFixed(2)} TL
+                      </span>
+                      
+                      <button 
+                        onClick={() => handleRemoveFromLocalCart(item.pro_id)}
+                        style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px' }}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', fontWeight: '800', fontSize: '1.1rem', color: '#1e293b' }}>
+                <span>Toplam Tutar:</span>
+                <span>
+                  {localCart.reduce((sum, item) => sum + Number(item.pro_price) * item.quantity, 0).toFixed(2)} TL
+                </span>
+              </div>
+              
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button 
+                  onClick={handleConfirmOrder}
+                  disabled={submitting}
+                  className="btn btn-primary"
+                  style={{ flex: 1, padding: '10px' }}
+                >
+                  {submitting ? 'Sipariş Veriliyor...' : 'Siparişi Tamamla'}
+                </button>
+                <button 
+                  onClick={handleCancelOrder}
+                  className="btn btn-outline"
+                  style={{ padding: '10px 15px', color: '#ef4444', borderColor: '#ef4444' }}
+                >
+                  İptal Et
+                </button>
+              </div>
+            </div>
+          )}
         </div>
         
         <div className="cafe-comments-section">
