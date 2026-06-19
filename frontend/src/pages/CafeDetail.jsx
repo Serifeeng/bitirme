@@ -238,11 +238,11 @@ const CafeDetail = () => {
                       <span style={{ color: '#999' }}>({product.rating_count || 0} değerlendirme)</span>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-                    <span className="product-price">{product.pro_price} TL</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginLeft: 'auto' }}>
+                    <span className="product-price" style={{ margin: 0 }}>{product.pro_price} TL</span>
                     <button
                       className="btn btn-primary"
-                      style={{ padding: '6px 12px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                      style={{ padding: '8px 14px', fontSize: '0.85rem', whiteSpace: 'nowrap', borderRadius: '8px' }}
                       onClick={(e) => {
                         e.stopPropagation();
                         addToCart(product, Number(id), cafe.cafe_name);
