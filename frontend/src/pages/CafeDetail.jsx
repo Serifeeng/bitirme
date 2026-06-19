@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare, Globe, Plus, Minus, Trash2, ShoppingBag, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
@@ -31,6 +31,7 @@ const CafeDetail = () => {
   const { id } = useParams();
   const { user, token } = useContext(AuthContext);
   const navigate = useNavigate();
+  const cartRef = useRef(null);
   const [cafe, setCafe] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -151,6 +152,11 @@ const CafeDetail = () => {
       const existing = prev.find(item => item.pro_id === product.pro_id);
       if (existing) {
         return prev.map(item => item.pro_id === product.pro_id ? { ...item, quantity: item.quantity + 1 } : item);
+      }
+      if (prev.length === 0) {
+        setTimeout(() => {
+          cartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
       }
       return [...prev, { ...product, quantity: 1 }];
     });
@@ -358,7 +364,7 @@ const CafeDetail = () => {
           </div>
 
           {isOrderMode && localCart.length > 0 && (
-            <div className="inline-cart-panel" style={{ marginTop: '30px', padding: '20px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <div ref={cartRef} className="inline-cart-panel" style={{ marginTop: '30px', padding: '20px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '1.2rem', marginBottom: '15px', color: '#1e293b' }}>
                 <ShoppingBag size={20} style={{ color: '#b7d5ac' }} /> Aktif Siparişiniz
               </h3>
@@ -492,6 +498,19 @@ const CafeDetail = () => {
               </div>
         </div>
       </div>
+
+      {isOrderMode && localCart.length > 0 && (
+        <div 
+          className="floating-cart-bar" 
+          onClick={() => cartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        >
+          <div className="floating-cart-bar-content">
+            <ShoppingBag size={20} />
+            <span>Sepetinizde {localCart.reduce((sum, item) => sum + item.quantity, 0)} ürün var ({localCart.reduce((sum, item) => sum + Number(item.pro_price) * item.quantity, 0).toFixed(2)} TL)</span>
+            <span className="go-to-cart-text">Siparişi Gör ➔</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

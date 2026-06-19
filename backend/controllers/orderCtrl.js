@@ -15,7 +15,7 @@ export const createOrder = async (req, res) => {
     // 1. Insert order
     const orderRes = await pool.query(
       `INSERT INTO orders (users_id, cafe_id, total_price, status)
-       VALUES ($1, $2, $3, 'Hazırlanıyor')
+       VALUES ($1, $2, $3, 'Sipariş Onaylandı')
        RETURNING *`,
       [users_id, cafe_id, total_price]
     );

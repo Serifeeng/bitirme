@@ -80,6 +80,7 @@ const Profile = () => {
 
   const getStatusClass = (status) => {
     switch (status) {
+      case 'Sipariş Onaylandı': return 'status-completed';
       case 'Hazırlanıyor': return 'status-preparing';
       case 'Yolda': return 'status-shipping';
       case 'Tamamlandı': return 'status-completed';
