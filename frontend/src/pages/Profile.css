@@ -1,0 +1,401 @@
+.profile-page-container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+  min-height: 80vh;
+}
+
+@media (max-width: 768px) {
+  .profile-page-container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Loading and Error States */
+.profile-loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  font-size: 1.2rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.profile-error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  padding: 20px;
+}
+
+.profile-error-container h2 {
+  font-size: 1.5rem;
+  color: #1e293b;
+  margin-top: 15px;
+  margin-bottom: 8px;
+}
+
+.profile-error-container p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+/* Sidebar Styles */
+.profile-sidebar {
+  height: fit-content;
+}
+
+.profile-card {
+  background: white;
+  padding: 30px 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  border: 1px solid #f1f5f9;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  color: white;
+  font-size: 2.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.profile-card h2 {
+  font-size: 1.4rem;
+  color: #1e293b;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.profile-details {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.detail-item span {
+  word-break: break-all;
+}
+
+/* Main Content Panel */
+.profile-main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profile-tabs {
+  display: flex;
+  border-bottom: 2px solid #e2e8f0;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: transparent;
+  transition: background-color 0.2s;
+}
+
+.tab-btn:hover {
+  color: #4f46e5;
+}
+
+.tab-btn.active {
+  color: #4f46e5;
+}
+
+.tab-btn.active::after {
+  background: #4f46e5;
+}
+
+.tab-content-panel {
+  min-height: 400px;
+}
+
+/* Empty Tab State */
+.empty-tab-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: #94a3b8;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  padding: 40px;
+}
+
+.empty-tab-state p {
+  margin-top: 15px;
+  margin-bottom: 20px;
+  font-size: 1.1rem;
+  color: #64748b;
+}
+
+/* Orders History CSS */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-history-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  border: 1px solid #f1f5f9;
+  overflow: hidden;
+}
+
+.order-card-header {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s;
+}
+
+.order-card-header:hover {
+  background-color: #fafafa;
+}
+
+@media (max-width: 640px) {
+  .order-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .order-meta-info {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.order-main-info h3 {
+  font-size: 1.15rem;
+  color: #1e293b;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.order-date {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.order-meta-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.status-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-preparing {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.status-shipping {
+  background-color: #e0f2fe;
+  color: #0284c7;
+}
+
+.status-completed {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.status-cancelled {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-default {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.order-price {
+  font-size: 1.1rem;
+  color: #1e293b;
+  font-weight: 800;
+}
+
+.expand-btn {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-card-details {
+  padding: 0 20px 20px 20px;
+}
+
+.order-card-details hr {
+  margin-bottom: 16px;
+}
+
+.order-card-details h4 {
+  font-size: 0.95rem;
+  color: #475569;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.order-items-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: #334155;
+}
+
+.order-item-name {
+  font-weight: 500;
+  flex: 1;
+}
+
+.order-item-qty {
+  color: #64748b;
+  margin: 0 20px;
+}
+
+.order-item-price {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* Comments Tab CSS */
+.comments-tab-list,
+.ratings-tab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-comment-card,
+.profile-rating-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+}
+
+.profile-comment-header,
+.profile-rating-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.profile-comment-header strong,
+.profile-rating-header strong {
+  font-size: 1.05rem;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.item-target-tag {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.comment-date {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.profile-comment-card .comment-text {
+  color: #334155;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.profile-star-rating {
+  display: flex;
+  gap: 2px;
+}

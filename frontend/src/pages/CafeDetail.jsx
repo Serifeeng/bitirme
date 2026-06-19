@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare, Globe } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { CartContext } from '../context/CartContext';
 import { getAvatarColor, getInitials } from '../utils/avatarHelper';
 import './CafeDetail.css';
 
@@ -30,6 +31,7 @@ const getProductImage = (catId, proName, proImg) => {
 const CafeDetail = () => {
   const { id } = useParams();
   const { user, token } = useContext(AuthContext);
+  const { addToCart } = useContext(CartContext);
   const [cafe, setCafe] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -236,7 +238,19 @@ const CafeDetail = () => {
                       <span style={{ color: '#999' }}>({product.rating_count || 0} değerlendirme)</span>
                     </div>
                   </div>
-                  <span className="product-price">{product.pro_price} TL</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                    <span className="product-price">{product.pro_price} TL</span>
+                    <button
+                      className="btn btn-primary"
+                      style={{ padding: '6px 12px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(product, Number(id), cafe.cafe_name);
+                      }}
+                    >
+                      Sepete Ekle
+                    </button>
+                  </div>
                 </div>
               ))
             ) : (

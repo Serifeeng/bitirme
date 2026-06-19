@@ -1,14 +1,18 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Coffee, Search, User } from 'lucide-react';
+import { Coffee, Search, User, ShoppingBag } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { CartContext } from '../context/CartContext';
 import './Navbar.css';
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { user, logout } = useContext(AuthContext);
+  const { cartItems } = useContext(CartContext);
   const navigate = useNavigate();
+
+  const totalCartQuantity = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,9 +59,18 @@ const Navbar = () => {
         </form>
         
         <div className="navbar-actions">
+          <Link to="/cart" className="cart-nav-btn">
+            <ShoppingBag size={22} />
+            {totalCartQuantity > 0 && (
+              <span className="cart-badge">{totalCartQuantity}</span>
+            )}
+          </Link>
+          
           {user ? (
             <div className="user-menu">
-              <span className="user-name"><User size={18} /> {user.name}</span>
+              <Link to="/profile" className="user-name nav-link" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <User size={18} /> {user.name}
+              </Link>
               <button onClick={handleLogout} className="btn btn-outline" style={{marginLeft: '10px'}}>Çıkış</button>
             </div>
           ) : (
