@@ -45,7 +45,7 @@ const CafeDetail = () => {
   const [activeProduct, setActiveProduct] = useState(null); 
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
-  const [newRating, setNewRating] = useState(5);
+  const [newRating, setNewRating] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [cafeRating, setCafeRating] = useState({ average_rating: 0, rating_count: 0 });
 
@@ -89,39 +89,58 @@ const CafeDetail = () => {
 
   const handleAddComment = async (e) => {
     e.preventDefault();
-    if (!newComment.trim()) return;
+    
+    const hasComment = !!newComment.trim();
+    const hasRating = newRating > 0;
+
+    if (!hasComment && !hasRating) {
+      alert('Lütfen bir yorum yazın veya bir puan seçin.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const body = activeProduct 
-        ? { pro_id: activeProduct.pro_id, com_text: newComment }
-        : { cafe_id: id, com_text: newComment };
+      let comSuccess = true;
+      let rateSuccess = true;
 
-      // Önce yorumu ekle
-      const comRes = await fetch('/api/comments', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(body)
-      });
+      // 1. Yorum varsa gönder
+      if (hasComment) {
+        const body = activeProduct 
+          ? { pro_id: activeProduct.pro_id, com_text: newComment }
+          : { cafe_id: id, com_text: newComment };
 
-      const ratingBody = activeProduct
-        ? { pro_id: activeProduct.pro_id, rating: newRating }
-        : { cafe_id: id, rating: newRating };
+        const comRes = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(body)
+        });
+        
+        comSuccess = comRes.ok;
+      }
 
-      // Sonra puanı ekle (veya güncelle)
-      await fetch('/api/ratings', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(ratingBody)
-      });
+      // 2. Puan varsa gönder
+      if (hasRating) {
+        const ratingBody = activeProduct
+          ? { pro_id: activeProduct.pro_id, rating: newRating }
+          : { cafe_id: id, rating: newRating };
 
-      if (comRes.ok) {
+        const rateRes = await fetch('/api/ratings', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(ratingBody)
+        });
+        
+        rateSuccess = rateRes.ok;
+      }
+
+      if (comSuccess && rateSuccess) {
         // Yorumları tekrar çek
         const fetchUrl = activeProduct 
           ? `/api/comments/${activeProduct.pro_id}` 
@@ -129,15 +148,27 @@ const CafeDetail = () => {
           
         const updatedComments = await fetch(fetchUrl).then(r => r.json());
         setComments(updatedComments);
-        setNewComment('');
         
-        // Eğer kafe puanıysa özeti güncelle
+        // Formu temizle
+        setNewComment('');
+        setNewRating(0); // Puanı sıfırla
+        
+        // Eğer kafe puanıysa veya ürün puanıysa özeti güncelle
         if (!activeProduct) {
           const updatedRating = await fetch(`/api/ratings/cafe/${id}/summary`).then(r => r.json());
           setCafeRating(updatedRating);
+        } else {
+          // Ürün listesini tekrar çekip güncel puanı yansıtmak iyi olur
+          fetch(`/api/cafes/${id}`)
+            .then(res => res.json())
+            .then(data => {
+              if (data.products) setProducts(data.products);
+            });
         }
         
-        alert('Yorumunuz ve puanınız başarıyla eklendi!');
+        alert('Değerlendirmeniz başarıyla kaydedildi!');
+      } else {
+        alert('İşlem gerçekleştirilirken bir hata oluştu.');
       }
     } catch (err) {
       console.error("Submit error:", err);
@@ -462,7 +493,7 @@ const CafeDetail = () => {
                 <h4>Puan Ver & Yorum Yap</h4>
                 {user ? (
                   <form onSubmit={handleAddComment}>
-                    <div className="star-rating">
+                    <div className="star-rating" style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '15px' }}>
                       {[1, 2, 3, 4, 5].map(star => (
                         <Star 
                           key={star}
@@ -472,13 +503,29 @@ const CafeDetail = () => {
                           onClick={() => setNewRating(star)}
                         />
                       ))}
+                      {newRating > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setNewRating(0)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#ef4444',
+                            fontSize: '0.8rem',
+                            cursor: 'pointer',
+                            marginLeft: '10px',
+                            fontWeight: '600'
+                          }}
+                        >
+                          Puanı Temizle
+                        </button>
+                      )}
                     </div>
                     <textarea 
                       className="comment-input"
-                      placeholder="Deneyimini paylaş..."
+                      placeholder="Deneyimini paylaş... (İsteğe bağlı)"
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      required
                     />
                     <button 
                       type="submit" 
