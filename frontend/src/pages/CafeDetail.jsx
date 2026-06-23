@@ -3,10 +3,13 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapPin, Phone, Clock, ArrowLeft, Star, MessageSquare, Globe, Plus, Minus, Trash2, ShoppingBag, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { getAvatarColor, getInitials } from '../utils/avatarHelper';
+import PaymentModal from '../components/PaymentModal';
+import ConfirmModal from '../components/ConfirmModal';
+import toast from 'react-hot-toast';
 import './CafeDetail.css';
 
 // Kategori ve ürün adına göre görsel belirle
-const getProductImage = (catId, proName, proImg) => {
+const getProductImage = (catId, proName) => {
   // Önce ürün adına göre eşleşme dene
   const nameLower = (proName || '').toLowerCase();
   if (nameLower.includes('cheesecake') || nameLower.includes('san sebastian')) return '/images/products/cheesecake.jpg';
@@ -40,6 +43,7 @@ const CafeDetail = () => {
   // Sipariş Modu State'leri
   const [isOrderMode, setIsOrderMode] = useState(false);
   const [localCart, setLocalCart] = useState([]);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
   // Yorumlar için state
   const [activeProduct, setActiveProduct] = useState(null); 
@@ -48,6 +52,17 @@ const CafeDetail = () => {
   const [newRating, setNewRating] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [cafeRating, setCafeRating] = useState({ average_rating: 0, rating_count: 0 });
+
+  // Onay modalı
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null });
+
+  const openConfirm = (title, message, onConfirm) => {
+    setConfirmModal({ isOpen: true, title, message, onConfirm });
+  };
+
+  const closeConfirm = () => {
+    setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: null });
+  };
 
   useEffect(() => {
     fetch(`/api/cafes/${id}`)
@@ -94,7 +109,7 @@ const CafeDetail = () => {
     const hasRating = newRating > 0;
 
     if (!hasComment && !hasRating) {
-      alert('Lütfen bir yorum yazın veya bir puan seçin.');
+      toast.error('Lütfen bir yorum yazın veya bir puan seçin.');
       return;
     }
 
@@ -166,17 +181,44 @@ const CafeDetail = () => {
             });
         }
         
-        alert('Değerlendirmeniz başarıyla kaydedildi!');
+        toast.success('Değerlendirmeniz başarıyla kaydedildi!');
       } else {
-        alert('İşlem gerçekleştirilirken bir hata oluştu.');
+        toast.error('İşlem gerçekleştirilirken bir hata oluştu.');
       }
     } catch (err) {
       console.error("Submit error:", err);
-      alert('Bir hata oluştu.');
+      toast.error('Bir hata oluştu.');
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleDeleteComment = (comId) => {
+    openConfirm(
+      'Yorumu Sil',
+      'Bu yorumu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+      async () => {
+        closeConfirm();
+        try {
+          const res = await fetch(`/api/comments/${comId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            setComments(prev => prev.filter(c => c.com_id !== comId));
+            toast.success('Yorum başarıyla silindi.');
+          } else {
+            const data = await res.json();
+            toast.error(data.message || 'Yorum silinemedi.');
+          }
+        } catch (err) {
+          console.error(err);
+          toast.error('Bir hata oluştu.');
+        }
+      }
+    );
+  };
+
 
   const handleAddToLocalCart = (product) => {
     setLocalCart(prev => {
@@ -193,6 +235,7 @@ const CafeDetail = () => {
     });
   };
 
+
   const handleUpdateLocalQty = (proId, qty) => {
     if (qty <= 0) {
       setLocalCart(prev => prev.filter(item => item.pro_id !== proId));
@@ -205,7 +248,12 @@ const CafeDetail = () => {
     setLocalCart(prev => prev.filter(item => item.pro_id !== proId));
   };
 
-  const handleConfirmOrder = async () => {
+  const handleOpenPaymentModal = () => {
+    if (localCart.length === 0) return;
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleConfirmPayment = async () => {
     if (localCart.length === 0) return;
     setSubmitting(true);
     try {
@@ -231,16 +279,17 @@ const CafeDetail = () => {
 
       const data = await response.json();
       if (response.ok && data.success) {
-        alert('Siparişiniz başarıyla alındı!');
+        toast.success('Siparişiniz başarıyla alındı!');
         setLocalCart([]);
         setIsOrderMode(false);
+        setIsPaymentModalOpen(false);
         navigate('/profile');
       } else {
-        alert(data.error || 'Sipariş verilirken hata oluştu.');
+        toast.error(data.error || 'Sipariş verilirken hata oluştu.');
       }
     } catch (err) {
       console.error(err);
-      alert('Sipariş iletilirken hata oluştu.');
+      toast.error('Sipariş iletilirken hata oluştu.');
     } finally {
       setSubmitting(false);
     }
@@ -257,6 +306,16 @@ const CafeDetail = () => {
 
   return (
     <div className="cafe-detail-page">
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText="Sil"
+        cancelText="İptal"
+        onConfirm={confirmModal.onConfirm}
+        onCancel={closeConfirm}
+        variant="danger"
+      />
       <Link to="/cafes" className="back-link"><ArrowLeft size={18} /> Tüm Kafeler</Link>
       
       <div className="cafe-detail-header">
@@ -350,7 +409,7 @@ const CafeDetail = () => {
                   onClick={() => setActiveProduct(product)}
                 >
                   <img 
-                    src={getProductImage(product.cat_id, product.pro_name, product.pro_img)}
+                    src={getProductImage(product.cat_id, product.pro_name)}
                     alt={product.pro_name}
                     className="product-thumbnail"
                     onError={(e) => { e.target.style.display = 'none'; }}
@@ -449,7 +508,7 @@ const CafeDetail = () => {
               
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button 
-                  onClick={handleConfirmOrder}
+                  onClick={handleOpenPaymentModal}
                   disabled={submitting}
                   className="btn btn-primary"
                   style={{ flex: 1, padding: '10px' }}
@@ -479,7 +538,32 @@ const CafeDetail = () => {
                       {com.users_name}
                       {com.is_google && <span className="google-badge">Google Yorumu</span>}
                     </span>
-                    <span className="comment-date">{new Date(com.com_created_date).toLocaleDateString()}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span className="comment-date">{new Date(com.com_created_date).toLocaleDateString()}</span>
+                      {user && com.user_id === user.id && !com.is_google && (
+                        <button
+                          onClick={() => handleDeleteComment(com.com_id)}
+                          title="Yorumu Sil"
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                            color: '#ef4444',
+                            padding: '2px 6px',
+                            borderRadius: '4px',
+                            fontSize: '0.8rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '3px',
+                            transition: 'background 0.2s'
+                          }}
+                          onMouseEnter={e => e.currentTarget.style.background = '#fee2e2'}
+                          onMouseLeave={e => e.currentTarget.style.background = 'none'}
+                        >
+                          <Trash2 size={14} /> Sil
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <p className="comment-text">{com.com_text}</p>
                 </div>
@@ -558,6 +642,14 @@ const CafeDetail = () => {
           </div>
         </div>
       )}
+
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        onConfirm={handleConfirmPayment}
+        totalAmount={localCart.reduce((sum, item) => sum + Number(item.pro_price) * item.quantity, 0)}
+        isSubmitting={submitting}
+      />
     </div>
   );
 };

@@ -52,32 +52,41 @@ export const addRating= async (req, res) => {
 };
 
 
-export const updateRating= async (req, res) => {
-  const users_id= req.user.id;
-  const { pro_id, cafe_id, rating }=req.body;
+export const updateRating = async (req, res) => {
+  const users_id = req.user.id;
+  const { pro_id, cafe_id, rating } = req.body;
 
-  if (rating< 1 || rating> 5) {
+  if (rating == null || rating < 1 || rating > 5) {
     return res.status(400).json({ error: "Rating must be between 1 and 5" });
   }
 
-  let query = "";
-  let params = [];
-
-  if (pro_id) {
-    query = `UPDATE ratings SET rating = $3 WHERE users_id = $1 AND pro_id = $2 RETURNING *`;
-    params = [users_id, pro_id, rating];
-  } else {
-    query = `UPDATE ratings SET rating = $3 WHERE users_id = $1 AND cafe_id = $2 RETURNING *`;
-    params = [users_id, cafe_id, rating];
+  if (!pro_id && !cafe_id) {
+    return res.status(400).json({ error: "pro_id or cafe_id is required" });
   }
 
-  const result= await pool.query(query, params);
+  try {
+    let query = "";
+    let params = [];
 
-  if (result.rows.length === 0) {
-    return res.status(404).json({ error: "Rating not found" });
+    if (pro_id) {
+      query = `UPDATE ratings SET rating = $3 WHERE users_id = $1 AND pro_id = $2 RETURNING *`;
+      params = [users_id, pro_id, rating];
+    } else {
+      query = `UPDATE ratings SET rating = $3 WHERE users_id = $1 AND cafe_id = $2 RETURNING *`;
+      params = [users_id, cafe_id, rating];
+    }
+
+    const result = await pool.query(query, params);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Rating not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("updateRating ERROR:", err);
+    res.status(500).json({ error: "Rating could not be updated" });
   }
-
-  res.json(result.rows[0]);
 };
 
 
@@ -118,5 +127,33 @@ export const getCafeRatingSummary = async (req, res) => {
   } catch (err) {
     console.error("getCafeRatingSummary ERROR:", err);
     res.status(500).json({ error: "Cafe rating summary could not be fetched" });
+  }
+};
+
+
+/* =======================
+   DELETE RATING
+   Sadece kendi puanını silebilir
+======================= */
+export const deleteRating = async (req, res) => {
+  const users_id = req.user.id;
+  const { rate_id } = req.params;
+
+  try {
+    const result = await pool.query(
+      `DELETE FROM ratings
+       WHERE rate_id = $1 AND users_id = $2
+       RETURNING *`,
+      [rate_id, users_id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(403).json({ message: "Bu puanlamayı silme yetkiniz yok veya bulunamadı" });
+    }
+
+    res.json({ success: true, message: "Puanlama silindi" });
+  } catch (err) {
+    console.error("deleteRating ERROR:", err);
+    res.status(500).json({ error: "Puanlama silinirken hata oluştu" });
   }
 };

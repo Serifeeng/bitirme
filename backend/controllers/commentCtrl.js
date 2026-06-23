@@ -10,6 +10,7 @@ export const getCommentsByProduct= async (req, res) => {
           c.com_text, 
           c.com_created_date,
           c.is_google,
+          c.user_id,
           u.users_name
        FROM comments c
        JOIN users u ON c.user_id = u.users_id
@@ -35,6 +36,7 @@ export const getCommentsByCafe = async (req, res) => {
           c.com_text, 
           c.com_created_date,
           c.is_google,
+          c.user_id,
           u.users_name
        FROM comments c
        JOIN users u ON c.user_id = u.users_id

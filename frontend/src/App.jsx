@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { CityProvider } from './context/CityContext';
 import { CartProvider } from './context/CartContext';
@@ -35,6 +36,20 @@ function App() {
               </main>
               <Footer />
             </div>
+            <Toaster 
+              position="top-right"
+              toastOptions={{
+                duration: 3000,
+                style: {
+                  background: '#ffffff',
+                  color: '#2d3748',
+                  fontFamily: 'Inter, sans-serif',
+                  fontSize: '0.95rem',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                }
+              }}
+            />
           </Router>
         </CartProvider>
       </CityProvider>

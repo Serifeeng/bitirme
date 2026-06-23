@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, ShoppingBag, Plus, Minus, ArrowLeft, CheckCircle } from 'lucide-react';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
+import PaymentModal from '../components/PaymentModal';
+import toast from 'react-hot-toast';
 import './Cart.css';
 
 // Kategori ve ürün adına göre görsel belirle (CafeDetail ile tutarlı)
@@ -32,8 +34,9 @@ const Cart = () => {
   
   const [ordering, setOrdering] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = () => {
     if (!user) {
       navigate('/login');
       return;
@@ -41,6 +44,10 @@ const Cart = () => {
 
     if (cartItems.length === 0) return;
 
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleConfirmPayment = async (cardDetails) => {
     setOrdering(true);
     const cafeId = cartItems[0].cafeId;
 
@@ -60,24 +67,26 @@ const Cart = () => {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(orderBody)
+         },
+         body: JSON.stringify(orderBody)
       });
 
       const data = await response.json();
 
       if (response.ok && data.success) {
+        toast.success('Siparişiniz başarıyla alındı!');
         setSuccess(true);
         clearCart();
+        setIsPaymentModalOpen(false);
         setTimeout(() => {
           navigate('/profile');
         }, 2000);
       } else {
-        alert(data.error || 'Sipariş verilirken bir hata oluştu.');
+        toast.error(data.error || 'Sipariş verilirken bir hata oluştu.');
       }
     } catch (error) {
       console.error("Order error:", error);
-      alert('Ağ hatası. Lütfen tekrar deneyin.');
+      toast.error('Ağ hatası. Lütfen tekrar deneyin.');
     } finally {
       setOrdering(false);
     }
@@ -211,6 +220,13 @@ const Cart = () => {
           </div>
         </div>
       </div>
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        onConfirm={handleConfirmPayment}
+        totalAmount={cartTotal}
+        isSubmitting={ordering}
+      />
     </div>
   );
 };

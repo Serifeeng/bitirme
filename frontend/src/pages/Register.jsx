@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import './Auth.css';
 
 const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
@@ -14,6 +16,20 @@ const Register = () => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
+
+    if (password.length < 6) {
+      const msg = 'Şifre en az 6 karakter olmalıdır.';
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (password !== confirmPassword) {
+      const msg = 'Şifreler eşleşmiyor.';
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
     try {
       const res = await fetch('/api/users/register', {
         method: 'POST',
@@ -23,14 +39,17 @@ const Register = () => {
       const data = await res.json();
       if (res.ok && data.success) {
         setSuccess(true);
+        toast.success("Kayıt başarılı! Giriş sayfasına yönlendiriliyorsunuz...");
         setTimeout(() => {
           navigate('/login');
         }, 2000);
       } else {
         setError(data.message || 'Kayıt olunamadı.');
+        toast.error(data.message || 'Kayıt olunamadı. Lütfen tekrar deneyin.');
       }
     } catch (err) {
       setError('Sunucu bağlantı hatası.');
+      toast.error('Sunucu bağlantı hatası.');
     }
   };
 
@@ -51,11 +70,15 @@ const Register = () => {
           </div>
           <div className="form-group">
             <label>Şifre</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="En az 6 karakter" />
+          </div>
+          <div className="form-group">
+            <label>Şifre Tekrar</label>
+            <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required placeholder="Şifrenizi tekrar girin" />
           </div>
           <button type="submit" className="btn btn-primary auth-btn">Kayıt Ol</button>
         </form>
-        <p className="auth-link">Zaten hesabınız var mı? <a href="/login">Giriş Yap</a></p>
+        <p className="auth-link">Zaten hesabınız var mı? <Link to="/login">Giriş Yap</Link></p>
       </div>
     </div>
   );

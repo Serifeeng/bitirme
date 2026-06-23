@@ -9,8 +9,10 @@ import { auth } from "../middleware/auth.js";
 
 const router = express.Router();
 
-router.get("/:pro_id", getCommentsByProduct);
+// Spesifik route'lar önce gelmelİ - /cafe/:cafe_id, /:pro_id'den önce tanımlanmalı
+// Aksi hâlde "cafe" kelimesi pro_id olarak parse edilir ve çakışma yaşanır
 router.get("/cafe/:cafe_id", getCommentsByCafe);
+router.get("/:pro_id", getCommentsByProduct);
 
 router.post("/", auth, addComment);
 

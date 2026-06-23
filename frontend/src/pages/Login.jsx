@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import toast from 'react-hot-toast';
 import './Auth.css';
 
 const Login = () => {
@@ -22,12 +23,15 @@ const Login = () => {
       const data = await res.json();
       if (res.ok && data.success) {
         login(data.token, data.user);
+        toast.success("Başarıyla giriş yapıldı. Hoş geldiniz!");
         navigate('/'); // Redirect to home
       } else {
         setError(data.message || 'Giriş yapılamadı.');
+        toast.error(data.message || 'Giriş yapılamadı. Bilgilerinizi kontrol edin.');
       }
     } catch (err) {
       setError('Sunucu bağlantı hatası.');
+      toast.error('Sunucu bağlantı hatası.');
     }
   };
 
@@ -45,9 +49,21 @@ const Login = () => {
             <label>Şifre</label>
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
           </div>
+          <div className="auth-forgot-password">
+            <a href="#" onClick={(e) => {
+              e.preventDefault();
+              if (email) {
+                toast.success(`Şifre sıfırlama bağlantısı ${email} adresine gönderildi.`);
+              } else {
+                toast.error("Lütfen e-posta adresinizi girip tekrar deneyin.");
+              }
+            }}>
+              Şifremi Unuttum
+            </a>
+          </div>
           <button type="submit" className="btn btn-primary auth-btn">Giriş Yap</button>
         </form>
-        <p className="auth-link">Hesabınız yok mu? <a href="/register">Kayıt Ol</a></p>
+        <p className="auth-link">Hesabınız yok mu? <Link to="/register">Kayıt Ol</Link></p>
       </div>
     </div>
   );

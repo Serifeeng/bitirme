@@ -74,15 +74,15 @@ const Hero = () => {
           <div className="hero-v2-left">
 
             <h1 className="hero-v2-title">
-              Kahveni Bul<br />
-              <span className="hero-v2-highlight">Fiyatları Karşılaştır</span>
+              KAFELERİ KEŞFET<br />
+              <span className="hero-v2-highlight">ÜRÜNLERİ KARŞILAŞTIR</span>
             </h1>
 
             <form className="hero-v2-search" onSubmit={handleSearch}>
               <Search size={20} className="search-ico" />
               <input
                 type="text"
-                placeholder="Kafe veya ürün ara… (Latte, Cheesecake…)"
+                placeholder="ürün ara"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="hero-v2-input"
@@ -188,7 +188,7 @@ const Hero = () => {
                 num: '03',
                 icon: <MessageSquare size={32} />,
                 title: 'Yorum Yap',
-                desc: 'Gittiğin kafeyi ve denediğin ürünü puanla. Topluluğa katkı sağla.'
+                desc: 'Gittiğin kafeyi ve denediğin ürünü puanla.'
               },
             ].map((step) => (
               <div className="how-step" key={step.num}>

@@ -99,7 +99,7 @@ export const loginUser = async (req, res) => {
     const token = jwt.sign(
       { id: user.users_id },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "7d" }
     );
 
     res.json({
@@ -222,5 +222,92 @@ export const getUserProfile = async (req, res) => {
   } catch (err) {
     console.error("getUserProfile ERROR:", err);
     res.status(500).json({ error: "Profil bilgileri yüklenirken hata oluştu" });
+  }
+};
+
+
+/* =======================
+   UPDATE USER PROFILE (name + email)
+======================= */
+export const updateUserProfile = async (req, res) => {
+  const users_id = req.user.id;
+  const { users_name, users_email } = req.body;
+
+  if (!users_name || !users_email) {
+    return res.status(400).json({ message: "İsim ve e-posta zorunludur" });
+  }
+
+  // Basic email format check
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(users_email)) {
+    return res.status(400).json({ message: "Geçersiz e-posta formatı" });
+  }
+
+  try {
+    // Check if the new email is already used by another account
+    const existing = await pool.query(
+      "SELECT users_id FROM users WHERE users_email = $1 AND users_id != $2",
+      [users_email, users_id]
+    );
+    if (existing.rows.length > 0) {
+      return res.status(400).json({ message: "Bu e-posta adresi zaten kullanılıyor" });
+    }
+
+    const result = await pool.query(
+      `UPDATE users
+       SET users_name = $1, users_email = $2
+       WHERE users_id = $3
+       RETURNING users_id AS id, users_name AS name, users_email AS email`,
+      [users_name.trim(), users_email.trim().toLowerCase(), users_id]
+    );
+
+    res.json({ success: true, user: result.rows[0] });
+  } catch (err) {
+    console.error("updateUserProfile ERROR:", err);
+    res.status(500).json({ error: "Profil güncellenirken hata oluştu" });
+  }
+};
+
+
+/* =======================
+   CHANGE PASSWORD
+======================= */
+export const changePassword = async (req, res) => {
+  const users_id = req.user.id;
+  const { old_password, new_password } = req.body;
+
+  if (!old_password || !new_password) {
+    return res.status(400).json({ message: "Eski ve yeni şifre gereklidir" });
+  }
+
+  if (new_password.length < 6) {
+    return res.status(400).json({ message: "Yeni şifre en az 6 karakter olmalıdır" });
+  }
+
+  try {
+    const userRes = await pool.query(
+      "SELECT users_password FROM users WHERE users_id = $1",
+      [users_id]
+    );
+
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+    }
+
+    const isMatch = await bcrypt.compare(old_password, userRes.rows[0].users_password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Mevcut şifre hatalı" });
+    }
+
+    const hashedNew = await bcrypt.hash(new_password, 10);
+    await pool.query(
+      "UPDATE users SET users_password = $1 WHERE users_id = $2",
+      [hashedNew, users_id]
+    );
+
+    res.json({ success: true, message: "Şifre başarıyla güncellendi" });
+  } catch (err) {
+    console.error("changePassword ERROR:", err);
+    res.status(500).json({ error: "Şifre güncellenirken hata oluştu" });
   }
 };
