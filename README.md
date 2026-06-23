@@ -31,7 +31,7 @@
 
 ---
 
-## 🛠️ Teknoloji Yığını
+## 🛠️ Kullanılan Teknolojiler
 
 ### Backend
 - **Node.js** + **Express.js** — REST API
@@ -254,7 +254,7 @@ npm run dev
 
 ## 👩‍💻 Geliştirici
 
-**Şerife Eng** — [@Serifeeng](https://github.com/Serifeeng)
+**Şerife Enginar** — [@Serifeeng](https://github.com/Serifeeng)
 
 ---
 
